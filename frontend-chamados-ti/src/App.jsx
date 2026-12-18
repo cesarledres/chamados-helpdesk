@@ -139,7 +139,7 @@ export default function App() {
           <div className="search-box"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por pessoa, setor ou problema..."/></div>
         </div>
         <div className="table-wrap">
-          <table><thead><tr><th>CHAMADO</th><th>SOLICITANTE</th><th>TIPO DE PROBLEMA</th><th>URGÊNCIA</th><th>DATA DE ENVIO</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
+          <table><thead><tr><th>CHAMADO</th><th>SOLICITANTE</th><th>TIPO DE PROBLEMA</th><th>URGÊNCIA</th><th>DATA DE ENVIO</th><th>DATA DE ENCERRAMENTO</th><th>AÇÕES</th></tr></thead>
             <tbody>
               {loading ? <tr><td colSpan="7" className="empty-state">Carregando chamados...</td></tr> :
               filtered.length === 0 ? <tr><td colSpan="7" className="empty-state">Nenhum chamado encontrado.</td></tr> :
@@ -149,7 +149,7 @@ export default function App() {
                 <td>{c.tipoProblema}</td>
                 <td><span className={`urgency ${String(c.nivelUrgencia).toLowerCase()}`}>{urgencyLabel(c.nivelUrgencia)}</span></td>
                 <td className="date-cell">{formatDate(c.dataEnvio)}</td>
-                <td><span className={`status ${c.dataEncerramento ? 'done' : 'open'}`}><i/>{c.dataEncerramento ? 'Encerrado' : 'Em aberto'}</span></td>
+                <td className="date-cell">{formatDate(c.dataEncerramento)}</td>
                 <td><div className="actions"><button className="icon-btn" title="Editar" onClick={() => openEdit(c)}><Pencil size={16}/></button>{!c.dataEncerramento && <button className="icon-btn finish" title="Encerrar" onClick={() => openEdit({...c, dataEncerramento: new Date().toISOString()})}><CheckCircle2 size={16}/></button>}<button className="icon-btn danger" title="Excluir" onClick={() => remove(c)}><Trash2 size={16}/></button></div></td>
               </tr>)}
             </tbody>
