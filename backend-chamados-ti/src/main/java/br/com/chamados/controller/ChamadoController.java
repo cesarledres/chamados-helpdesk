@@ -10,7 +10,10 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/")
-@CrossOrigin(origins = "https://chamados-helpdesk-ct.vercel.app/")
+@CrossOrigin(origins = {
+        "https://chamados-helpdesk-ct.vercel.app/",
+        "http://localhost:5173/"
+})
 public class ChamadoController {
     private final ChamadoService service;
 
