@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Plus, Search, Ticket, Clock3, CheckCircle2, AlertCircle, Pencil, Trash2, X, RefreshCw } from 'lucide-react'
 
-const API = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/chamados'
+const API = import.meta.env.VITE_API_URL || 'https://chamados-helpdesk.onrender.com'
 const emptyForm = {
   nomePessoa: '', setorPessoa: '', nivelUrgencia: 'MEDIA', tipoProblema: '',
   dataEnvio: new Date().toISOString().slice(0, 16), dataEncerramento: '',
