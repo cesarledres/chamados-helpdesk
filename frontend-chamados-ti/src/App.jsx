@@ -17,6 +17,28 @@ const urgencias = [
   { value: 'MEDIO', label: 'Médio' },
   { value: 'URGENTE', label: 'Urgente' }
 ]
+const nomesFuncionarios = [
+  'Ana Souza',
+  'Bruno Oliveira',
+  'Camila Santos',
+  'Carlos Pereira',
+  'Mariana Costa'
+]
+const setores = [
+  'Administrativo',
+  'Comercial',
+  'Financeiro',
+  'Recursos Humanos',
+  'Tecnologia da Informação'
+]
+const tiposProblema = [
+  'Acesso ao sistema',
+  'Computador ou notebook',
+  'Impressora',
+  'Internet ou rede',
+  'E-mail',
+  'Software'
+]
 
 function formatDate(value) {
   if (!value) return '—'
@@ -24,6 +46,70 @@ function formatDate(value) {
 }
 function urgencyLabel(value) {
   return urgencias.find(item => item.value === value)?.label || value
+}
+
+function SearchableSelect({ id, value, options, placeholder, onChange }) {
+  const [query, setQuery] = useState(value)
+  const [open, setOpen] = useState(false)
+
+  useEffect(() => {
+    if (!open) setQuery(value)
+  }, [value, open])
+
+  const filteredOptions = options.filter(option =>
+    option.toLowerCase().includes(query.toLowerCase())
+  )
+
+  function choose(option) {
+    onChange(option)
+    setQuery(option)
+    setOpen(false)
+  }
+
+  return <div className="searchable-select">
+    <input
+      id={id}
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded={open}
+      aria-controls={`${id}-options`}
+      autoComplete="off"
+      value={query}
+      onFocus={() => setOpen(true)}
+      onBlur={() => {
+        setOpen(false)
+        setQuery(value)
+      }}
+      onChange={event => {
+        setQuery(event.target.value)
+        setOpen(true)
+        onChange('')
+      }}
+      onKeyDown={event => {
+        if (event.key === 'Escape') {
+          setQuery(value)
+          setOpen(false)
+        } else if (event.key === 'Enter' && open && filteredOptions.length) {
+          event.preventDefault()
+          choose(filteredOptions[0])
+        }
+      }}
+      placeholder={placeholder}
+      required
+    />
+    {open && <div id={`${id}-options`} className="searchable-options" role="listbox">
+      {filteredOptions.length
+        ? filteredOptions.map(option => <button
+            type="button"
+            key={option}
+            role="option"
+            aria-selected={option === value}
+            onMouseDown={event => event.preventDefault()}
+            onClick={() => choose(option)}
+          >{option}</button>)
+        : <span className="no-options">Nenhuma opção encontrada</span>}
+    </div>}
+  </div>
 }
 
 export default function App() {
@@ -77,7 +163,12 @@ export default function App() {
   function update(field, value) { setForm(current => ({ ...current, [field]: value })) }
 
   async function save(e) {
-    e.preventDefault(); setSaving(true); setError('')
+    e.preventDefault()
+    if (!form.nomePessoa || !form.setorPessoa || !form.tipoProblema) {
+      setError('Selecione um nome, um setor e um tipo de problema nas listas.')
+      return
+    }
+    setSaving(true); setError('')
     const payload = {
       ...form,
       dataEnvio: form.dataEnvio ? `${form.dataEnvio}:00` : null,
@@ -169,10 +260,10 @@ export default function App() {
         <div className="modal-header"><div><span className="eyebrow">{editingId ? `CHAMADO #${editingId}` : 'NOVO REGISTRO'}</span><h2>{editingId ? 'Editar chamado' : 'Abrir chamado'}</h2></div><button className="icon-btn" onClick={() => setModal(false)}><X size={19}/></button></div>
         <form onSubmit={save}>
           <div className="form-grid">
-            <label>Nome da pessoa<input required maxLength="120" value={form.nomePessoa} onChange={e => update('nomePessoa', e.target.value)} placeholder="Nome completo"/></label>
-            <label>Setor da pessoa<input required maxLength="100" value={form.setorPessoa} onChange={e => update('setorPessoa', e.target.value)} placeholder="Ex.: Financeiro"/></label>
+            <label>Nome da pessoa<SearchableSelect id="nome-pessoa" value={form.nomePessoa} options={nomesFuncionarios} placeholder="Digite para buscar um nome" onChange={value => update('nomePessoa', value)}/></label>
+            <label>Setor da pessoa<SearchableSelect id="setor-pessoa" value={form.setorPessoa} options={setores} placeholder="Digite para buscar um setor" onChange={value => update('setorPessoa', value)}/></label>
             <label>Nível de urgência<select value={form.nivelUrgencia} onChange={e => update('nivelUrgencia', e.target.value)}>{urgencias.map(u => <option key={u.value} value={u.value}>{u.label}</option>)}</select></label>
-            <label>Tipo de problema<input required maxLength="150" value={form.tipoProblema} onChange={e => update('tipoProblema', e.target.value)} placeholder="Ex.: Acesso, rede, equipamento"/></label>
+            <label>Tipo de problema<SearchableSelect id="tipo-problema" value={form.tipoProblema} options={tiposProblema} placeholder="Digite para buscar um problema" onChange={value => update('tipoProblema', value)}/></label>
             <label>Data de envio<input required type="datetime-local" value={form.dataEnvio} onChange={e => update('dataEnvio', e.target.value)}/></label>
             <label>Data de encerramento<input type="datetime-local" value={form.dataEncerramento} onChange={e => update('dataEncerramento', e.target.value)}/></label>
             <label className="full">Descrição da resolução<textarea rows="4" value={form.descricaoResolucao} onChange={e => update('descricaoResolucao', e.target.value)} placeholder="Descreva o que foi feito para resolver o problema..."/></label>
