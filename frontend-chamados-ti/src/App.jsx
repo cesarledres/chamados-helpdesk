@@ -4,7 +4,12 @@ import { Plus, Search, Ticket, Clock3, CheckCircle2, AlertCircle, Pencil, Trash2
 const API = import.meta.env.VITE_API_URL || 'https://chamados-helpdesk.onrender.com'
 const emptyForm = {
   nomePessoa: '', setorPessoa: '', nivelUrgencia: 'MEDIA', tipoProblema: '',
-  dataEnvio: new Date().toISOString().slice(0, 16), dataEncerramento: '',
+  dataEnvio: '', 
+  dataEncerramento: (() => {
+    const agora = new Date();
+    agora.setMinutes(agora.getMinutes() - agora.getTimezoneOffset());
+    return agora.toISOString().slice(0, 16);
+})(),
   descricaoResolucao: ''
 }
 const urgencias = [
