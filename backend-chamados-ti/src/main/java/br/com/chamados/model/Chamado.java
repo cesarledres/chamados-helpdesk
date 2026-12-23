@@ -13,6 +13,9 @@ public class Chamado {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(unique = true)
+    private String idEmailOutlook;
+
     @NotBlank
     @Size(max = 120)
     @Column(nullable = false, length = 120)
@@ -60,4 +63,11 @@ public class Chamado {
     public void setDataEncerramento(LocalDateTime dataEncerramento) { this.dataEncerramento = dataEncerramento; }
     public String getDescricaoResolucao() { return descricaoResolucao; }
     public void setDescricaoResolucao(String descricaoResolucao) { this.descricaoResolucao = descricaoResolucao; }
+    public String getIdEmailOutlook() {
+        return idEmailOutlook;
+    }
+
+    public void setIdEmailOutlook(String idEmailOutlook) {
+        this.idEmailOutlook = idEmailOutlook;
+    }
 }
