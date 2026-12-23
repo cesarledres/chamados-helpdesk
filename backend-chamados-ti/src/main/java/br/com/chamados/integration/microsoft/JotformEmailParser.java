@@ -56,7 +56,7 @@ public class JotformEmailParser {
     private NivelUrgencia converterUrgencia(String valor) {
 
         return switch (normalizar(valor)) {
-            case "baixa" -> NivelUrgencia.BAIXO;
+            case "baixa" -> NivelUrgencia.BAIXA;
             case "media" -> NivelUrgencia.MEDIA;
             case "urgente" -> NivelUrgencia.URGENTE;
             default -> throw new IllegalArgumentException(
