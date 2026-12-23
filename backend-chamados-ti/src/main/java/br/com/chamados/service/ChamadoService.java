@@ -69,4 +69,28 @@ public class ChamadoService {
         Chamado chamado = buscarPorId(id);
         repository.delete(chamado);
     }
+
+    @Transactional
+    public Chamado encerrarAutomaticamente(
+            Long id,
+            LocalDateTime dataEncerramento,
+            String descricaoResolucao
+    ) {
+        Chamado chamado = buscarPorId(id);
+
+        if (chamado.getDataEncerramento() != null) {
+            return chamado;
+        }
+
+        if (dataEncerramento.isBefore(chamado.getDataEnvio())) {
+            throw new IllegalArgumentException(
+                    "A data de encerramento não pode ser anterior à data de envio."
+            );
+        }
+
+        chamado.setDataEncerramento(dataEncerramento);
+        chamado.setDescricaoResolucao(descricaoResolucao);
+
+        return repository.save(chamado);
+    }
 }
