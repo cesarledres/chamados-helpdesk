@@ -226,7 +226,13 @@ export default function App() {
       {error && <div className="error-banner"><AlertCircle size={18}/><span>{error}</span><button onClick={() => setError('')}><X size={16}/></button></div>}
 
       <section className="stats-grid">
-        <div className="stat-card"><div className="stat-icon purple"><Ticket size={19}/></div><span>Total de chamados</span><strong>{stats.total}</strong><small>Todos os registros</small></div>
+        <div className="stat-card">
+          <div className="stat-icon purple"><Ticket size={19}/></div><span>Total de chamados</span><strong>{stats.total}</strong><small>Todos os registros</small>
+        </div>
+
+        <div className="stat-card">
+          <div className="stat-icon orange"><Ticket size={19}/></div><span>Total de chamados abertos</span><strong>{stats.abertos}</strong><small>Todos os registros</small>
+        </div>
       </section>
 
       <section className="content-card">
