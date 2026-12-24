@@ -231,7 +231,7 @@ export default function App() {
         </div>
 
         <div className="stat-card">
-          <div className="stat-icon orange"><Ticket size={19}/></div><span>Total de chamados abertos</span><strong>{stats.abertos}</strong><small>Todos os registros</small>
+          <div className="stat-icon orange"><Ticket size={19}/></div><span>Total de chamados abertos</span><strong>{stats.abertos}</strong>
         </div>
       </section>
 
