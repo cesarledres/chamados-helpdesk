@@ -44,6 +44,15 @@ function formatDate(value) {
   if (!value) return '—'
   return new Date(value).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 }
+function dateKey(value) {
+  if (!value) return ''
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return ''
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
 function urgencyLabel(value) {
   return urgencias.find(item => item.value === value)?.label || value
 }
@@ -118,6 +127,8 @@ export default function App() {
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('TODOS')
+  const [dateFrom, setDateFrom] = useState('')
+  const [dateTo, setDateTo] = useState('')
   const [modal, setModal] = useState(false)
   const [editingId, setEditingId] = useState(null)
   const [form, setForm] = useState(emptyForm)
@@ -139,8 +150,10 @@ export default function App() {
     const term = search.toLowerCase()
     const matches = `${c.id} ${c.nomePessoa} ${c.setorPessoa} ${c.tipoProblema}`.toLowerCase().includes(term)
     const status = statusFilter === 'TODOS' || (statusFilter === 'ABERTOS' ? !c.dataEncerramento : !!c.dataEncerramento)
-    return matches && status
-  }), [chamados, search, statusFilter])
+    const sentDate = dateKey(c.dataEnvio)
+    const matchesDate = (!dateFrom || sentDate >= dateFrom) && (!dateTo || sentDate <= dateTo)
+    return matches && status && matchesDate
+  }), [chamados, search, statusFilter, dateFrom, dateTo])
 
   const stats = {
     total: chamados.length,
@@ -239,12 +252,14 @@ export default function App() {
         <div className="table-heading"><div><h2>Todos os chamados</h2><p>Consulte, edite ou atualize os registros.</p></div><button className="icon-btn" title="Atualizar" onClick={loadChamados}><RefreshCw size={17}/></button></div>
         <div className="toolbar">
           <div className="search-box"><Search size={17}/><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar por pessoa, setor ou problema..."/></div>
+          <label className="date-filter">Envio de<input aria-label="Data de envio inicial" type="date" value={dateFrom} onChange={e => setDateFrom(e.target.value)}/></label>
+          <label className="date-filter">Até<input aria-label="Data de envio final" type="date" value={dateTo} onChange={e => setDateTo(e.target.value)}/></label>
         </div>
         <div className="table-wrap">
           <table><thead><tr><th>CHAMADO</th><th>SOLICITANTE</th><th>TIPO DE PROBLEMA</th><th>URGÊNCIA</th><th>DATA DE ENVIO</th><th>DATA DE ENCERRAMENTO</th><th>STATUS</th><th>AÇÕES</th></tr></thead>
             <tbody>
-              {loading ? <tr><td colSpan="7" className="empty-state">Carregando chamados...</td></tr> :
-              filtered.length === 0 ? <tr><td colSpan="7" className="empty-state">Nenhum chamado encontrado.</td></tr> :
+              {loading ? <tr><td colSpan="8" className="empty-state">Carregando chamados...</td></tr> :
+              filtered.length === 0 ? <tr><td colSpan="8" className="empty-state">Nenhum chamado encontrado.</td></tr> :
               filtered.map(c => <tr key={c.id}>
                 <td><strong className="ticket-id">#{c.id}</strong></td>
                 <td><div className="person-cell"><div className="person-avatar">{(c.nomePessoa || '?').slice(0,1).toUpperCase()}</div><div><strong>{c.nomePessoa}</strong><small>{c.setorPessoa}</small></div></div></td>
