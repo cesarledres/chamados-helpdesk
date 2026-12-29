@@ -37,6 +37,7 @@ public class OutlookService {
     }
 
 
+
     public void sincronizarMensagens() {
 
         if (inicializarControleSincronizacao()) {
@@ -68,38 +69,50 @@ public class OutlookService {
                 continue;
             }
 
-            if (mensagem.body() == null ||
-                    !"html".equalsIgnoreCase(mensagem.body().contentType())) {
-                throw new IllegalArgumentException(
-                        "Mensagem sem conteúdo HTML: " + mensagem.id()
+            try {
+
+                if (mensagem.body() == null ||
+                        !"html".equalsIgnoreCase(mensagem.body().contentType())) {
+
+                    throw new IllegalArgumentException(
+                            "Mensagem sem conteúdo HTML"
+                    );
+                }
+
+                var dados = parser.extrairDados(mensagem.body().content());
+
+                Chamado chamado = new Chamado();
+
+                chamado.setNomePessoa(dados.nomePessoa());
+                chamado.setSetorPessoa(dados.setorPessoa());
+                chamado.setNivelUrgencia(dados.nivelUrgencia());
+                chamado.setTipoProblema(dados.tipoProblema());
+
+                chamado.setDataEnvio(
+                        OffsetDateTime.parse(mensagem.receivedDateTime())
+                                .toLocalDateTime()
+                );
+
+                chamado.setIdEmailOutlook(mensagem.id());
+
+                chamadoService.criar(chamado);
+
+                System.out.println(
+                        "Chamado importado: " + mensagem.subject()
+                );
+
+            } catch (IllegalArgumentException e) {
+
+                System.out.println(
+                        "E-mail ignorado (não é um formulário válido): "
+                                + mensagem.subject()
+                                + " | Motivo: " + e.getMessage()
                 );
             }
-
-            var dados = parser.extrairDados(mensagem.body().content());
-
-            Chamado chamado = new Chamado();
-
-            chamado.setNomePessoa(dados.nomePessoa());
-            chamado.setSetorPessoa(dados.setorPessoa());
-            chamado.setNivelUrgencia(dados.nivelUrgencia());
-            chamado.setTipoProblema(dados.tipoProblema());
-
-            chamado.setDataEnvio(
-                    OffsetDateTime.parse(mensagem.receivedDateTime())
-                            .toLocalDateTime()
-            );
-
-            chamado.setIdEmailOutlook(mensagem.id());
-
-            chamadoService.criar(chamado);
 
             if (dataRecebimento.isAfter(ultimaMensagemProcessada)) {
                 ultimaMensagemProcessada = dataRecebimento;
             }
-
-            System.out.println(
-                    "Chamado importado: " + mensagem.subject()
-            );
         }
 
         if (ultimaMensagemProcessada.isAfter(ultimaSincronizacao)) {
