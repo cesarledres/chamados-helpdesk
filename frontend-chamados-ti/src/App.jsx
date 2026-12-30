@@ -153,7 +153,7 @@ export default function App() {
     const sentDate = dateKey(c.dataEnvio)
     const matchesDate = (!dateFrom || sentDate >= dateFrom) && (!dateTo || sentDate <= dateTo)
     return matches && status && matchesDate
-  }), [chamados, search, statusFilter, dateFrom, dateTo])
+  }).sort((a, b) => Number(b.id) - Number(a.id)), [chamados, search, statusFilter, dateFrom, dateTo])
 
   const stats = {
     total: chamados.length,
