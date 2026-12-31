@@ -1,5 +1,6 @@
 package br.com.chamados.model;
 
+import br.com.chamados.model.enums.NivelUrgencia;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

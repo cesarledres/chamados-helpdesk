@@ -1,4 +1,4 @@
-package br.com.chamados.model;
+package br.com.chamados.model.enums;
 
 public enum NivelUrgencia {
     BAIXO, MEDIA, URGENTE

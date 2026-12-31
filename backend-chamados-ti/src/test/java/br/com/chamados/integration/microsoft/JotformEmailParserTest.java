@@ -1,7 +1,7 @@
 
 package br.com.chamados.integration.microsoft;
 
-import br.com.chamados.model.NivelUrgencia;
+import br.com.chamados.model.enums.NivelUrgencia;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
